@@ -28,7 +28,7 @@ pipx install cleanbookmarks
 
 3. **Import back into your browser**: import any `*.html` file under `output/` via your browser's "Import bookmarks". The same directory also contains `*.json` (structured data) and `*.markdown` (classification report).
 
-![Screenshot](https://raw.githubusercontent.com/build-workbench/bookmarks-cleaner/main/docs/screenshot.png?v=2)
+![Screenshot](https://raw.githubusercontent.com/holtwood-projects/bookmarks-cleaner/main/docs/screenshot.png?v=2)
 
 No bookmarks file handy? Download the bundled sample and try:
 
@@ -36,7 +36,7 @@ No bookmarks file handy? Download the bundled sample and try:
 # Running from source: use the sample in the repo
 cleanbookmarks -i examples/sample_bookmarks.html -o output/
 # Installed via pipx: download the sample first (or use any exported bookmarks HTML)
-curl -O https://raw.githubusercontent.com/build-workbench/bookmarks-cleaner/main/examples/sample_bookmarks.html
+curl -O https://raw.githubusercontent.com/holtwood-projects/bookmarks-cleaner/main/examples/sample_bookmarks.html
 cleanbookmarks -i sample_bookmarks.html -o output/
 ```
 
@@ -143,7 +143,7 @@ pipx install cleanbookmarks
 
 3. **导入回浏览器**：把 `output/` 下生成的 `*.html` 用浏览器的「导入书签」导回即可。同目录还有 `*.json`（结构化数据）和 `*.markdown`（分类报告）。
 
-![运行示例](https://raw.githubusercontent.com/build-workbench/bookmarks-cleaner/main/docs/screenshot.png?v=2)
+![运行示例](https://raw.githubusercontent.com/holtwood-projects/bookmarks-cleaner/main/docs/screenshot.png?v=2)
 
 没有书签文件？下载仓库自带的示例试跑：
 
@@ -151,7 +151,7 @@ pipx install cleanbookmarks
 # 源码运行：直接使用仓库内示例
 cleanbookmarks -i examples/sample_bookmarks.html -o output/
 # pipx 安装：先下载示例（或任意浏览器导出的书签 HTML）
-curl -O https://raw.githubusercontent.com/build-workbench/bookmarks-cleaner/main/examples/sample_bookmarks.html
+curl -O https://raw.githubusercontent.com/holtwood-projects/bookmarks-cleaner/main/examples/sample_bookmarks.html
 cleanbookmarks -i sample_bookmarks.html -o output/
 ```
 
