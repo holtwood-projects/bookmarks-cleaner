@@ -64,7 +64,7 @@ pytest -q
 ## 身份约定
 
 - PyPI 包作者与 LICENSE 版权人：**holtwood**（个人）
-- 仓库托管：**build-workbench/bookmarks-cleaner**（org），URL 一律指向该处
+- 仓库托管：**holtwood-projects/bookmarks-cleaner**（org），URL 一律指向该处
 - git 提交身份保持个人（不随包署名改动）
 
 ## 约定

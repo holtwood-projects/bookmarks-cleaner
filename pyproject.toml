@@ -40,8 +40,8 @@ dev = [
 ]
 
 [project.urls]
-Repository = "https://github.com/build-workbench/bookmarks-cleaner"
-Issues = "https://github.com/build-workbench/bookmarks-cleaner/issues"
+Repository = "https://github.com/holtwood-projects/bookmarks-cleaner"
+Issues = "https://github.com/holtwood-projects/bookmarks-cleaner/issues"
 
 [project.scripts]
 cleanbookmarks = "cleanbookmarks.cli:main"
