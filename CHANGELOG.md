@@ -8,7 +8,9 @@ CleanBookmarks（包名 `cleanbookmarks`）是一个本地运行的书签整理�
 
 ## [Unreleased]
 
-_(暂无)_
+### 变更
+
+- 项目版本号由内部开发线 4.1.0 统一为开源首发版本 0.1.0（`pyproject.toml`、`cleanbookmarks/__init__.py`），与本文件的正式记录一致。
 
 ## [v0.1.0] - 2026-09-28
 ### 新增
