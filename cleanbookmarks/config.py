@@ -67,13 +67,95 @@ def resolve_config_path(config_path: Optional[str] = None) -> Tuple[Path, bool]:
     return default_config_path(), False
 
 
+def deep_merge_config(base: Dict[str, Any], override: Dict[str, Any]) -> Dict[str, Any]:
+    """把用户增量配置深合并到默认配置上（纯函数）
+
+    合并语义：
+    - dict：递归合并（同名键以 override 为准）
+    - category_rules 的 rules 列表：默认规则保留，用户规则追加（关键词去重）
+    - list（如 category_order）：整体替换（顺序是整体语义，无法局部合并）
+    - 标量：override 覆盖
+
+    这样个人定制文件只需写差异部分，默认配置升级后自动继承新规则。
+    """
+    if not isinstance(base, dict) or not isinstance(override, dict):
+        return override
+
+    result = dict(base)
+    for key, override_val in override.items():
+        if key not in result:
+            result[key] = override_val
+            continue
+        base_val = result[key]
+
+        if key == "category_rules" and isinstance(base_val, dict) and isinstance(override_val, dict):
+            result[key] = _merge_category_rules(base_val, override_val)
+        elif isinstance(base_val, dict) and isinstance(override_val, dict):
+            result[key] = deep_merge_config(base_val, override_val)
+        else:
+            # list / 标量：整体替换
+            result[key] = override_val
+    return result
+
+
+def _merge_category_rules(base_rules: Dict[str, Any], override_rules: Dict[str, Any]) -> Dict[str, Any]:
+    """category_rules 专合并：同名分类的规则列表追加，关键词去重"""
+    merged = dict(base_rules)
+    for cat, override_cat_data in override_rules.items():
+        if cat not in merged:
+            merged[cat] = override_cat_data
+            continue
+        base_cat = merged[cat] or {}
+        override_cat = override_cat_data or {}
+        if not isinstance(base_cat, dict) or not isinstance(override_cat, dict):
+            merged[cat] = override_cat_data
+            continue
+
+        existing_kws = set()
+        for rule in base_cat.get("rules", []) or []:
+            for kw in (rule or {}).get("keywords", []) or []:
+                existing_kws.add(kw)
+
+        merged_rules = list(base_cat.get("rules", []) or [])
+        for rule in override_cat.get("rules", []) or []:
+            if not isinstance(rule, dict):
+                continue
+            kws = [k for k in (rule.get("keywords") or []) if k not in existing_kws]
+            if not kws:
+                continue
+            new_rule = dict(rule)
+            new_rule["keywords"] = kws
+            existing_kws.update(kws)
+            merged_rules.append(new_rule)
+
+        merged_cat = dict(base_cat)
+        merged_cat["rules"] = merged_rules
+        for extra_key, extra_val in override_cat.items():
+            if extra_key != "rules":
+                merged_cat[extra_key] = extra_val
+        merged[cat] = merged_cat
+    return merged
+
+
 def load_json_config(config_path: Optional[str] = None) -> Tuple[Dict[str, Any], Path, bool]:
-    """加载 JSON 配置文件，返回 (config, path, is_explicit)"""
+    """加载 JSON 配置文件，返回 (config, path, is_explicit)
+
+    显式配置与默认配置深合并：用户只需写增量部分（如个人域名规则），
+    未提及的分类、阈值、清理规则全部继承默认配置。
+    """
     path, explicit = resolve_config_path(config_path)
     with open(path, "r", encoding="utf-8") as f:
         data = json.load(f)
     if not isinstance(data, dict):
         raise ValueError(f"配置文件顶层必须是对象: {path}")
+    if explicit:
+        default_path = default_config_path()
+        # 显式路径就是默认配置本身时无需合并（避免自己合自己）
+        if path != default_path:
+            with open(default_path, "r", encoding="utf-8") as f:
+                base = json.load(f)
+            if isinstance(base, dict):
+                data = deep_merge_config(base, data)
     return data, path, explicit
 
 

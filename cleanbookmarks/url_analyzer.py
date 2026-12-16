@@ -197,6 +197,24 @@ class URLAnalyzer:
                 analysis.language_hint = lang
                 return
 
+    # 纯 IPv4 主机名（含端口），如 192.168.1.1:8080 / 42.194.206.190:5231
+    IPV4_HOST_PATTERN = re.compile(r"^\d{1,3}(?:\.\d{1,3}){3}(?::\d+)?$")
+    # 非公开拓扑的本地域名后缀
+    LOCAL_TLD_SUFFIXES = (".corp", ".local", ".internal", ".lan", ".intranet", ".home")
+
+    def _is_intranet_host(self, host: str) -> bool:
+        """内网/自托管特征：裸 IP、单段主机名（http://cmdb/）、本地 TLD、localhost"""
+        if not host:
+            return False
+        host_no_port = host.split(":", 1)[0]
+        if host_no_port in ("localhost",) or host_no_port.startswith("127."):
+            return True
+        if self.IPV4_HOST_PATTERN.match(host):
+            return True
+        if "." not in host_no_port:
+            return True
+        return host_no_port.endswith(self.LOCAL_TLD_SUFFIXES)
+
     def _generate_category_hints(self, analysis: URLAnalysis):
         hints: List[Tuple[str, float]] = []
         site_type_hints = {
@@ -220,6 +238,9 @@ class URLAnalyzer:
             hints.extend(content_type_hints[analysis.content_type])
         if analysis.language_hint:
             hints.append(("编程/编程语言", 0.5))
+        full_host = f"{analysis.subdomain}.{analysis.domain}" if analysis.subdomain else analysis.domain
+        if self._is_intranet_host(full_host):
+            hints.append(("工作台", 0.85))
         analysis.category_hints = hints
 
 

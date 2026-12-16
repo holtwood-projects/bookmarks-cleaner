@@ -43,6 +43,7 @@ class TaxonomyService:
 
     def _load_resource_types(self):
         self._resource_types_map = {}
+        self._resource_type_display: Dict[str, str] = {}
         try:
             rt_path = resolve_taxonomy_path(
                 self.config, "resource_types_file", "taxonomy/resource_types.yaml"
@@ -55,12 +56,19 @@ class TaxonomyService:
                     key_l = str(key).strip().lower()
                     if key_l:
                         self._resource_types_map[key_l] = key
+                    display = str((meta or {}).get("display", "")).strip()
+                    if display:
+                        self._resource_type_display[str(key)] = display
                     for v in (meta or {}).get("variants", []) or []:
                         v = str(v).strip()
                         if v:
                             self._resource_types_map[v.lower()] = key
         except Exception as e:
             logger.debug(f"Failed to load resource types: {e}")
+
+    def display_resource_type(self, key: str) -> str:
+        """资源类型键的中文显示名（无配置时回退为键名本身）"""
+        return self._resource_type_display.get(str(key or ""), str(key or ""))
 
     def _find_category_entry(self, name: str) -> Optional[Dict]:
         if not name:

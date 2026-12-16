@@ -40,11 +40,45 @@ class TestLoadJsonConfig:
         assert "ai_settings" in config
 
     def test_load_explicit(self, tmp_path):
+        """显式配置与默认配置深合并：自定义键保留，默认键继承"""
         config_file = tmp_path / "test.json"
         config_file.write_text('{"key": "value"}')
         config, path, explicit = load_json_config(str(config_file))
-        assert config == {"key": "value"}
+        # 用户自定义键保留
+        assert config["key"] == "value"
+        # 未提及的默认配置键被继承（深合并语义）
+        assert "category_rules" in config
+        assert "ai_settings" in config
         assert explicit is True
+
+    def test_explicit_config_overrides_scalar(self, tmp_path):
+        """显式配置的标量值覆盖默认配置"""
+        import json
+        config_file = tmp_path / "test.json"
+        config_file.write_text(json.dumps({"ai_settings": {"confidence_threshold": 0.9}}))
+        config, _, _ = load_json_config(str(config_file))
+        assert config["ai_settings"]["confidence_threshold"] == 0.9
+        # 未覆盖的 ai_settings 子键继承默认值
+        assert "cache_size" in config["ai_settings"]
+
+    def test_explicit_config_merges_category_rules(self, tmp_path):
+        """显式配置的 category_rules 与默认规则追加合并而非替换"""
+        import json
+        config_file = tmp_path / "test.json"
+        config_file.write_text(json.dumps({
+            "category_rules": {
+                "💼 工作台": {"rules": [{"match": "domain", "keywords": ["example.corp"], "weight": 20}]},
+            }
+        }))
+        config, _, _ = load_json_config(str(config_file))
+        rules = config["category_rules"]["💼 工作台"]["rules"]
+        kws = [kw for rule in rules for kw in rule["keywords"]]
+        # 用户新增关键词存在
+        assert "example.corp" in kws
+        # 默认工作台规则保留（title 规则中的 jira 等）
+        assert "jira" in kws
+        # 其他分类不受影响
+        assert "🤖 AI/模型平台" in config["category_rules"]
 
     def test_invalid_json(self, tmp_path):
         config_file = tmp_path / "bad.json"

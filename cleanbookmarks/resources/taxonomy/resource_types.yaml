@@ -1,21 +1,31 @@
 resource_types:
   code_repository:
+    display: "代码仓库"
     variants: ["代码仓库", "repository", "repo", "github", "gitlab"]
   documentation:
+    display: "文档"
     variants: ["技术文档", "文档资料", "documentation", "docs", "指南", "手册"]
   video:
-    variants: ["视频", "影音", "video", "bilibili", "youtube", "讲座", "课程"]
+    display: "视频"
+    variants: ["视频", "影音", "video", "bilibili", "youtube"]
   blog:
+    display: "博客"
     variants: ["博客", "blog", "文章"]
   news:
+    display: "资讯"
     variants: ["资讯", "新闻", "news", "周刊", "weekly"]
   tool:
+    display: "工具"
     variants: ["工具", "在线服务", "tool", "service"]
   forum:
+    display: "论坛"
     variants: ["社区", "论坛", "forum"]
   webpage:
+    display: "网页"
     variants: ["网页", "webpage"]
   course:
+    display: "课程"
     variants: ["课程", "讲座", "course", "lecture"]
   paper:
+    display: "论文"
     variants: ["论文", "paper"]

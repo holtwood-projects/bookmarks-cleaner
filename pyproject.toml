@@ -26,7 +26,9 @@ classifiers = [
 
 dependencies = [
   "beautifulsoup4~=4.12.3",
-  "lxml~=5.2.2",
+  # lxml 钉死 minor 会导致新 Python（如 3.13）无预编译 wheel、源码编译失败而装不上；
+  # 它在此仅作 BeautifulSoup 解析后端（有 html.parser 兜底），放宽上限
+  "lxml>=5.2.2",
   "pyyaml~=6.0.2",
   "chardet~=5.2.0",
 ]

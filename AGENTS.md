@@ -9,7 +9,7 @@ CleanBookmarks 是一个 **业余维护** 的离线书签清理与分类 CLI，�
 - **入口**：`cleanbookmarks`、`python main.py`
 - **输入**：浏览器导出的书签 HTML
 - **输出**：清洗后的 HTML、JSON 数据、markdown 报告
-- **分类栈**：规则优先，LLM 可选（两级级联）
+- **分类栈**：规则 → 原始文件夹继承 → LLM 可选（三级级联）
 
 ## 架构
 

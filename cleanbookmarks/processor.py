@@ -59,7 +59,7 @@ class BookmarkProcessor:
         )
         self.deduplicator = BookmarkDeduplicator()
         self.organization = OrganizationPipeline(self.standardizer)
-        self.exporter = DataExporter(config=self.config)
+        self.exporter = DataExporter(config=self.config, taxonomy=self.standardizer)
 
         # LLM 增强工作流（可选）：llm.enable + llm.enhanced.enable 时才激活
         llm_classifier = self.classifier.llm_classifier
@@ -127,10 +127,11 @@ class BookmarkProcessor:
         self.stats["subjects_found"] = org_stats.get("total_subjects", 0)
 
         # 5. 导出（附带分类器统计，供 markdown 报告使用）
+        # 处理时间必须在导出前写入 stats，否则报告中永远是 0.00 秒
+        self.stats["processing_time"] = time.time() - start_time
         self.stats["classifier_stats"] = self.classifier.get_statistics()
         self.exporter.export_all_formats(organized_bookmarks, output_dir, stats=self.stats)
 
-        self.stats["processing_time"] = time.time() - start_time
         self.logger.info(f"处理完成: {self.stats['processed_bookmarks']} 个书签已分类")
         return self.stats
 
@@ -177,6 +178,7 @@ class BookmarkProcessor:
                     self.standardizer = TaxonomyService(self.config)
                     self.organization = OrganizationPipeline(self.standardizer)
                     self.exporter.config = self.config
+                    self.exporter._taxonomy = self.standardizer
                     self.logger.info("LLM 配置优化：分类器/组织器已按新配置重建")
             else:
                 self.logger.info("LLM 配置优化：无规则增量建议，跳过覆写")
@@ -239,7 +241,7 @@ class BookmarkProcessor:
         """分类单个书签"""
         try:
             result = self.classifier.classify(bookmark["url"], bookmark["title"])
-            return {
+            classified = {
                 **bookmark,
                 "category": normalize_category_string(result.category),
                 "subcategory": result.subcategory,
@@ -250,9 +252,70 @@ class BookmarkProcessor:
                 "processing_time": result.processing_time,
                 "facets": result.facets,
             }
+            if classified["category"] == "未分类":
+                classified = self._inherit_folder_classification(bookmark, classified)
+            return classified
         except Exception as e:
             self.logger.debug(f"分类失败 [{bookmark.get('url', 'unknown')}]: {e}")
             return None
+
+    # 浏览器导出文件的顶层容器文件夹名（不构成分类语义，继承时跳过）
+    CONTAINER_FOLDER_NAMES = {
+        "书签栏", "收藏夹栏", "书签菜单", "其他书签", "手机书签",
+        "bookmarks bar", "bookmarks menu", "other bookmarks",
+        "mobile bookmarks", "bookmarks", "mozilla firefox",
+        "site", "sites", "网站", "links",
+    }
+
+    def _inherit_folder_classification(self, bookmark: Dict, classified: Dict) -> Dict:
+        """未分类书签的兜底：继承原始文件夹语义
+
+        用户导出前手工整理过的文件夹结构是最强的先验信号——尤其是内网工具等
+        规则不可能覆盖的书签，用户往往已经放进了有意义的文件夹。策略：
+
+        - 跳过浏览器容器层（书签栏等），取第一个非资源类型的文件夹名作为主题
+        - 途经的资源类型文件夹名（webpage/documentation/tool 等）作为 resource_type hint
+        - 置信度低于规则命中（0.65），method 标记为 folder_inherited 以便审计
+        """
+        folder_path = bookmark.get("folder_path") or []
+        if not folder_path:
+            return classified
+
+        meaningful = [
+            f for f in folder_path
+            if str(f).strip().lower() not in self.CONTAINER_FOLDER_NAMES
+        ]
+        if not meaningful:
+            return classified
+
+        subject_candidate = None
+        rt_hint = None
+        for name in meaningful:
+            normalized_rt = self.standardizer.normalize_resource_type(str(name))
+            if normalized_rt:
+                if rt_hint is None:
+                    rt_hint = normalized_rt
+                continue
+            if subject_candidate is None:
+                subject_candidate = str(name).strip()
+
+        if not subject_candidate and not rt_hint:
+            return classified
+
+        result = dict(classified)
+        reasoning = list(result.get("reasoning") or [])
+        if subject_candidate:
+            subject = self.standardizer.normalize_subject(subject_candidate) or subject_candidate
+            result["category"] = normalize_category_string(subject)
+            result["confidence"] = 0.65
+            result["method"] = "folder_inherited"
+            reasoning.append(f"继承原始文件夹分类: {'/'.join(meaningful)} -> {subject}")
+        if rt_hint:
+            facets = dict(result.get("facets") or {})
+            facets.setdefault("resource_type_hint", rt_hint)
+            result["facets"] = facets
+        result["reasoning"] = reasoning
+        return result
 
     def get_classifier_statistics(self) -> Dict:
         return self.classifier.get_statistics()

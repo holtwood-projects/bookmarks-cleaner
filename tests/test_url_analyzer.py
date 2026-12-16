@@ -41,3 +41,35 @@ class TestURLAnalyzer:
     def test_invalid_url(self):
         a = analyze_url("not a url")
         assert a.site_type in ("unknown", "website")
+
+
+class TestIntranetDetection:
+    """内网/自托管 URL 应产生工作台分类 hint"""
+
+    def _hint_categories(self, url):
+        return [c for c, _ in analyze_url(url).category_hints]
+
+    def test_ipv4_host_with_port(self):
+        cats = self._hint_categories("http://42.194.206.190:5231/")
+        assert "工作台" in cats
+
+    def test_private_ipv4(self):
+        cats = self._hint_categories("http://192.168.1.10:8080/admin")
+        assert "工作台" in cats
+
+    def test_localhost(self):
+        cats = self._hint_categories("http://localhost:3000/dev")
+        assert "工作台" in cats
+
+    def test_single_segment_hostname(self):
+        cats = self._hint_categories("http://cmdb/v2")
+        assert "工作台" in cats
+
+    def test_local_tld(self):
+        cats = self._hint_categories("https://jira.corp.example.local/")
+        # .local 后缀视为内网
+        assert "工作台" in cats
+
+    def test_public_domain_not_intranet(self):
+        cats = self._hint_categories("https://github.com/user/repo")
+        assert "工作台" not in cats

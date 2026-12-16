@@ -66,6 +66,7 @@
     "category_rules"
   ],
   "category_order": [
+    "💼 工作台",
     "🤖 AI",
     "💻 编程",
     "🧬 生物",
@@ -77,6 +78,37 @@
   ],
   "priority_rules": {},
   "category_rules": {
+    "💼 工作台": {
+      "rules": [
+        {
+          "match": "title",
+          "keywords": [
+            "jira",
+            "confluence",
+            "jenkins",
+            "grafana",
+            "kibana",
+            "cmdb",
+            "禅道",
+            "sonarqube",
+            "jumpserver",
+            "堡垒机",
+            "工单",
+            "outlook web",
+            "uptime kuma",
+            "vaultwarden",
+            "beszel",
+            "portainer",
+            "coremail",
+            "owncloud",
+            "nextcloud",
+            "zabbix",
+            "nexus"
+          ],
+          "weight": 12
+        }
+      ]
+    },
     "🤖 AI/模型平台": {
       "rules": [
         {
@@ -97,7 +129,23 @@
             "chat.qwen.ai",
             "chat.mistral.ai",
             "build.nvidia.com",
-            "bigmodel.cn"
+            "bigmodel.cn",
+            "chatgpt.com",
+            "aistudio.google.com",
+            "gemini.google.com",
+            "copilot.microsoft.com",
+            "openrouter.ai",
+            "lmarena.ai",
+            "artificialanalysis.ai",
+            "kimi.com",
+            "moonshot.cn",
+            "hf-mirror.com",
+            "manus.im",
+            "stability.ai",
+            "grok.com",
+            "x.ai",
+            "modelers.cn",
+            "hiascend.com"
           ],
           "weight": 15
         },
@@ -117,7 +165,12 @@
             "llm",
             "qwen3",
             "deepseek-v3",
-            "glm"
+            "glm",
+            "算力",
+            "智能体",
+            "智算",
+            "昇腾",
+            "ascend npu"
           ],
           "weight": 10
         }
@@ -174,7 +227,15 @@
             "voo.works",
             "readpaper.com",
             "codium.ai",
-            "metaso.cn"
+            "metaso.cn",
+            "genspark.ai",
+            "toolai.io",
+            "aipdf.app",
+            "tinyfish.ai",
+            "notebooklm.google.com",
+            "gamma.app",
+            "napkin.ai",
+            "deepwiki.com"
           ],
           "weight": 10
         },
@@ -185,7 +246,10 @@
             "langchain",
             "prompt",
             "stable diffusion",
-            "aigc"
+            "aigc",
+            "ai工具",
+            "ai工具箱",
+            "ai导航"
           ],
           "weight": 8
         }
@@ -200,7 +264,11 @@
             "rust-lang.org",
             "go.dev",
             "java.com",
-            "elixir.bootlin.com"
+            "elixir.bootlin.com",
+            "codeforces.com",
+            "leetcode.com",
+            "leetcode.cn",
+            "nodejs.org"
           ],
           "weight": 10
         },
@@ -236,7 +304,11 @@
             "sourceforge.net",
             "opensource.google",
             "opendev.org",
-            "github.io"
+            "github.io",
+            "gitcode.com",
+            "atomgit.com",
+            "npmjs.com",
+            "pypi.org"
           ],
           "weight": 20
         },
@@ -296,7 +368,12 @@
             "cloudflare.com",
             "apptainer.org",
             "coder.com",
-            "unraid.net"
+            "unraid.net",
+            "volcengine.com",
+            "aws.amazon.com",
+            "cloud.google.com",
+            "cloud.tencent.com",
+            "tencentcloud.com"
           ],
           "weight": 10
         },
@@ -335,7 +412,8 @@
             "embopress.org",
             "rosalind.info",
             "biocontainers.pro",
-            "singlecellcourse.org"
+            "singlecellcourse.org",
+            "pubmed.ncbi.nlm.nih.gov"
           ],
           "weight": 20
         },
@@ -379,7 +457,17 @@
             "zhile.io",
             "eryajf.net",
             "mtlynch.io",
-            "blog.codingconfessions.com"
+            "blog.codingconfessions.com",
+            "support.mozilla.org",
+            "learn.microsoft.com",
+            "developer.mozilla.org",
+            "coursera.org",
+            "edx.org",
+            "udemy.com",
+            "w3schools.com",
+            "freecodecamp.org",
+            "readthedocs.io",
+            "mdn.dev"
           ],
           "weight": 10
         },
@@ -424,7 +512,9 @@
             "实践",
             "实战",
             "详解",
-            "攻略"
+            "攻略",
+            "cheat sheet",
+            "cheatsheet"
           ],
           "weight": 7
         }
@@ -439,7 +529,9 @@
             "speakerdeck.com",
             "ocw.mit.edu",
             "youtube.com",
-            "bilibili.com"
+            "bilibili.com",
+            "coursera.org",
+            "udemy.com"
           ],
           "weight": 8,
           "match_all_keywords_in": {
@@ -471,7 +563,10 @@
             "linux.do",
             "rate.linux.do",
             "nav.linux.do",
-            "v2ex.com"
+            "v2ex.com",
+            "zhihu.com",
+            "oschina.net",
+            "csdn.net"
           ],
           "weight": 30
         },
@@ -516,7 +611,13 @@
             "producthunt.com",
             "36kr.com",
             "arstechnica.com",
-            "cnbeta.com.tw"
+            "cnbeta.com.tw",
+            "sspai.com",
+            "ifanr.com",
+            "qbitai.com",
+            "jiqizhixin.com",
+            "theinformation.com",
+            "cnbeta.com"
           ],
           "weight": 8
         },
@@ -545,7 +646,8 @@
             "dribbble.com",
             "behance.net",
             "unsplash.com",
-            "thefarside.com"
+            "thefarside.com",
+            "pinterest.com"
           ],
           "weight": 8
         },
@@ -602,7 +704,16 @@
             "baidu.com",
             "bing.com",
             "duckduckgo.com",
-            "wolframalpha.com"
+            "wolframalpha.com",
+            "pairdrop.net",
+            "wormhole.app",
+            "snapdrop.net",
+            "dropmefiles.com",
+            "codesandbox.io",
+            "raindrop.io",
+            "remnote.com",
+            "notion.so",
+            "flomoapp.com"
           ],
           "weight": 5
         },
@@ -613,7 +724,11 @@
             "搜索",
             "在线",
             "online",
-            "web"
+            "web",
+            "file transfer",
+            "file sharing",
+            "文件传输",
+            "笔记"
           ],
           "weight": 3
         },
@@ -653,6 +768,14 @@
     },
     "📂 其他/软件下载": {
       "rules": [
+        {
+          "match": "domain",
+          "keywords": [
+            "mozilla.org",
+            "ftp.mozilla.org"
+          ],
+          "weight": 3
+        },
         {
           "match": "title",
           "keywords": [

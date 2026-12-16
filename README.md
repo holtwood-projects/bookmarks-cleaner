@@ -49,12 +49,14 @@ cleanbookmarks -i bookmarks.html -c config.local.json    # custom config
 cleanbookmarks -i bookmarks.html --limit 20              # small trial run first
 ```
 
-The default config works out of the box. To tune classification rules, confidence thresholds, title cleaning, etc., copy the default config and pass it with `-c`:
+The default config works out of the box. Custom configs are **deep-merged** over the defaults, so you only need to write your deltas — e.g. personal intranet domains — instead of copying the whole file:
+
+```json
+// config.local.json — everything else is inherited from the defaults
+{ "category_rules": { "💼 工作台": { "rules": [ { "match": "domain", "keywords": ["corp.example.com"], "weight": 20 } ] } } }
+```
 
 ```bash
-# Running from source: default config lives at cleanbookmarks/resources/config.json
-cp cleanbookmarks/resources/config.json config.local.json
-# Installed via pipx: locate the packaged config first (pipx runpip cleanbookmarks show cleanbookmarks prints the path)
 cleanbookmarks -i bookmarks.html -c config.local.json
 ```
 
@@ -62,12 +64,13 @@ See `cleanbookmarks --help` for all options.
 
 ## How Classification Works
 
-A **two-level cascade**, rules first, fully explainable:
+A **three-level cascade**, rules first, fully explainable:
 
-1. **Rule engine (default)**: regex matching over three signals — site domain, URL path, and title keywords. Each hit adds weighted category scores; scores of the same category are merged and normalized into a confidence value. A URL analyzer (recognizing GitHub, doc sites, video/Bilibili sites, etc.) provides extra hints.
-2. **LLM fallback (optional)**: when enabled, bookmarks the rules miss go to the LLM; bookmarks the rules hit only get subcategory and reasoning enriched by the LLM.
+1. **Rule engine (default)**: regex matching over three signals — site domain, URL path, and title keywords. Each hit adds weighted category scores; scores of the same category are merged and normalized into a confidence value. A URL analyzer (recognizing GitHub, doc sites, video/Bilibili sites, intranet/self-hosted URLs, etc.) provides extra hints.
+2. **Folder inheritance (default)**: bookmarks the rules miss fall back to the semantics of their original folders — your manual organization is the strongest prior, especially for intranet tools no public rule can cover. Browser container folders (Bookmarks Bar etc.) are skipped, and resource-type folders like `webpage`/`documentation` become subcategory hints instead of subjects.
+3. **LLM fallback (optional)**: when enabled, bookmarks still unclassified go to the LLM; bookmarks the rules hit only get subcategory and reasoning enriched by the LLM.
 
-Results below the confidence threshold (default 0.4) are marked as "unclassified" — better safe than sorry. The default config ships a bilingual (Chinese/English) vocabulary across 17 categories; pass `-c` with a custom config to tune rules and thresholds.
+Results below the confidence threshold (default 0.4) are marked as "unclassified" — better safe than sorry. The default config ships a bilingual (Chinese/English) vocabulary across 18 categories; pass `-c` with a custom config to tune rules and thresholds.
 
 **Deduplication** is conservative: comparison happens only within the same domain, and a duplicate is declared only when any of 4 checks hit (exact URL, normalized URL, title+URL similarity, title similarity), with the title-similarity threshold set high at 0.95 to avoid dropping genuinely different pages.
 
@@ -164,12 +167,14 @@ cleanbookmarks -i bookmarks.html -c config.local.json    # 自定义配置
 cleanbookmarks -i bookmarks.html --limit 20              # 先小批量试跑
 ```
 
-默认配置开箱即用。想调整分类规则、置信度阈值、标题清理等，把默认配置复制为本地文件再修改，用 `-c` 指定：
+默认配置开箱即用。自定义配置会**深合并**到默认配置之上——只需写差异部分（如个人内网域名），无需复制整个文件：
+
+```json
+// config.local.json —— 其余配置项自动继承默认值
+{ "category_rules": { "💼 工作台": { "rules": [ { "match": "domain", "keywords": ["corp.example.com"], "weight": 20 } ] } } }
+```
 
 ```bash
-# 源码运行：默认配置在 cleanbookmarks/resources/config.json
-cp cleanbookmarks/resources/config.json config.local.json
-# pipx 安装：先找到安装包内配置（pipx runpip cleanbookmarks show cleanbookmarks 可查路径）
 cleanbookmarks -i bookmarks.html -c config.local.json
 ```
 
@@ -177,12 +182,13 @@ cleanbookmarks -i bookmarks.html -c config.local.json
 
 ## 分类算法说明
 
-采用**两级级联**架构，规则优先、全程可解释：
+采用**三级级联**架构，规则优先、全程可解释：
 
-1. **规则引擎（默认）**：基于「站点域名 + URL 路径 + 标题关键词」三类信号做正则匹配，每个命中按权重累加分类得分，同类目分数合并后归一化为置信度。另有 URL 智能分析器（识别 GitHub/文档站/视频站/B站 等站点形态）作为补充线索。
-2. **LLM 兜底（可选）**：开启后，规则未命中的书签交给 LLM 分类，规则命中的则仅由 LLM 补充子分类与理由。
+1. **规则引擎（默认）**：基于「站点域名 + URL 路径 + 标题关键词」三类信号做正则匹配，每个命中按权重累加分类得分，同类目分数合并后归一化为置信度。另有 URL 智能分析器（识别 GitHub/文档站/视频站/B站、内网/自托管 URL 等站点形态）作为补充线索。
+2. **文件夹继承（默认）**：规则未命中的书签回退到原始文件夹语义——你的手工整理是最强的先验信号，尤其是公共规则不可能覆盖的内网工具。浏览器容器层（书签栏等）自动跳过，`webpage`/`documentation` 这类资源类型文件夹则作为子分类提示而非主题。
+3. **LLM 兜底（可选）**：开启后，仍未分类的书签交给 LLM 分类，规则命中的则仅由 LLM 补充子分类与理由。
 
-置信度低于阈值（默认 0.4）的结果会标记为「未分类」，宁缺毋滥。默认配置内置 17 个类目的中英双语词表，可用 `-c` 传入自定义配置调整规则与阈值。
+置信度低于阈值（默认 0.4）的结果会标记为「未分类」，宁缺毋滥。默认配置内置 18 个类目的中英双语词表，可用 `-c` 传入自定义配置调整规则与阈值。
 
 **去重**采用保守策略：仅在相同域名内比较，4 种判定（精确 URL、标准化 URL、标题+URL 双相似、标题相似）任一命中才算重复，标题相似阈值高达 0.95，避免误删内容不同的页面。
 

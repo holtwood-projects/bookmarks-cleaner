@@ -8,9 +8,26 @@ CleanBookmarks（包名 `cleanbookmarks`）是一个本地运行的书签整理�
 
 ## [Unreleased]
 
+### 新增
+
+- 加载器改用 SAX 事件流解析，保留书签原始文件夹路径（`folder_path`）：Netscape 格式的 `<DT>` 从不闭合，DOM 树层级不可靠。
+- 未分类书签兜底继承原始文件夹语义（`folder_inherited`）：跳过浏览器容器层（书签栏等），取第一个非资源类型文件夹为主题，途经的 webpage/documentation 等作为资源类型提示——实测未分类率从 46% 降至 12% 量级。
+- 标题 HTML 实体迭代解码（修复浏览器导出的双重编码，如 `&amp;#x27;`）与不间断空格归一化。
+- 新增「💼 工作台」分类：覆盖企业协作工具标题关键词（Jira/Confluence/Jenkins/Grafana 等），URL 分析器新增内网/自托管检测（裸 IP、单段主机名、localhost、`.local` 等本地 TLD）。
+- 自定义配置（`-c`）与默认配置深合并：个人定制只需写增量部分（如公司/自建域名），默认规则自动继承；`category_rules` 按分类合并、规则追加、关键词去重。
+- 资源类型输出中文友好名（webpage→网页、documentation→文档 等），见 `taxonomy/resource_types.yaml` 的 `display` 字段。
+- 规则库扩充约 70 个关键词：补 chatgpt.com 等主流 AI 平台、知乎/开源中国等社区、Coursera/MDN 等学习平台、文件传输/笔记等在线服务。
+
 ### 变更
 
 - 项目版本号由内部开发线 4.1.0 统一为开源首发版本 0.1.0（`pyproject.toml`、`cleanbookmarks/__init__.py`），与本文件的正式记录一致。
+- 输出根目录名由「收藏夹栏」改为「书签栏」，与 Chrome 中文版导出习惯一致。
+
+### 修复
+
+- 报告「处理时间」恒为 0.00 秒：统计值在导出之后才写入，调整为先写入再导出。
+- `lxml~=5.2.2` 钉死 minor 导致 Python 3.13+ 无预编译 wheel 装不上，放宽为 `lxml>=5.2.2`（其仅作 BeautifulSoup 兜底后端）。
+- 资源类型词表重复变体（「讲座/课程」同时属于 video 与 course，先命中者赢）导致的误映射。
 
 ## [v0.1.0] - 2026-09-28
 ### 新增

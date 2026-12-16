@@ -15,10 +15,20 @@ from cleanbookmarks.text_utils import clean_title as clean_emoji_title
 class DataExporter:
     """数据导出器"""
 
-    def __init__(self, config: Optional[Dict] = None):
+    def __init__(self, config: Optional[Dict] = None, taxonomy=None):
         self.config = config or {}
+        self._taxonomy = taxonomy
         # 导出批次时刻在每次 export_all_formats 时刷新，保证同批三格式一致
         self._export_datetime = datetime.now()
+
+    def _display_subcategory(self, key: str) -> str:
+        """资源类型键转中文显示名（无 taxonomy 时原样返回）"""
+        if self._taxonomy is not None:
+            try:
+                return self._taxonomy.display_resource_type(key)
+            except Exception:
+                pass
+        return key
 
     @property
     def export_timestamp(self) -> str:
@@ -52,7 +62,7 @@ class DataExporter:
             )
             html_parts.append("-->")
         html_parts.append("<DL><p>")
-        html_parts.append('    <DT><H3 PERSONAL_TOOLBAR_FOLDER="true">收藏夹栏</H3>')
+        html_parts.append('    <DT><H3 PERSONAL_TOOLBAR_FOLDER="true">书签栏</H3>')
         html_parts.append("    <DL><p>")
 
         for category, category_data in organized_bookmarks.items():
@@ -69,7 +79,7 @@ class DataExporter:
                 sub_items = subcat_data.get("_items", [])
                 if not sub_items:
                     continue
-                html_parts.append(f"            <DT><H3>{self._escape_html(subcat_name)}</H3>")
+                html_parts.append(f"            <DT><H3>{self._escape_html(self._display_subcategory(subcat_name))}</H3>")
                 html_parts.append("            <DL><p>")
                 for item in sub_items:
                     html_parts.append(self._format_bookmark_html(item, indent="                "))
@@ -198,7 +208,7 @@ class DataExporter:
                 sub_items = subcat_data.get("_items", [])
                 if not sub_items:
                     continue
-                lines.append(f"### {subcat_name}")
+                lines.append(f"### {self._display_subcategory(subcat_name)}")
                 lines.append("")
                 for item in sub_items:
                     lines.append(self._format_bookmark_markdown(item))
