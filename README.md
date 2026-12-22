@@ -1,3 +1,11 @@
+> **⚠️ Archival notice / 归档声明**
+>
+> This project is no longer maintained and has been superseded by a private successor project that unifies bookmark cleaning, classification, lifecycle management, and browser-extension integration. This repository remains public as a read-only reference. The `cleanbookmarks` PyPI package stays installable but will receive no further updates.
+>
+> 本项目已不再维护，其能力已由一个私有后继项目统一承接（书签清理、分类、生命周期管理与浏览器扩展集成）。本仓库作为只读参考保留；`cleanbookmarks` PyPI 包仍可安装，但不会再有更新。
+
+---
+
 **English** | [中文](#chinese)
 
 <a id="top"></a>
